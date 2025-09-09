@@ -42,3 +42,8 @@ yarn build-img-selector
 yarn install --check-files
 ```
 
+## Building for visionport.com
+
+Running `bin/build` will build the site and copy it to the `dist` directory. You can then serve that directory statically.
+
+This script automatically deletes the container, but *not* the image. You can also recreate the app without rebuilding the image by passing the `-r` flag.
