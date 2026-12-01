@@ -52,6 +52,7 @@ export class TransformGizmo {
 
     private startScale = 1;
     private startDistance = 0;
+    private startAxisDistance = 0;
 
     private mouseDownCartographic: Cesium.Cartographic | null = null;
     private mouseDownEntityCartographic: Cesium.Cartographic | null = null;
@@ -119,6 +120,7 @@ export class TransformGizmo {
         this.enabled = false;
         this.dragging = false;
         this.dragAxis = null;
+        this.startAxisDistance = 0;
         this.entity = null;
         this.axes = null;
         this.handles = [];
@@ -294,10 +296,13 @@ export class TransformGizmo {
         this.disableDefaultControls();
 
         if (this.mode === "translate" && axis === "center") {
-            const cartesian = getPickCoordinates(this.viewer, event.position)
-                ?? this.frameOrigin;
-            this.mouseDownCartographic = Cesium.Cartographic.fromCartesian(cartesian);
+            const cartographic = this._pickSurface(event.position)
+                ?? Cesium.Cartographic.fromCartesian(this.frameOrigin);
+            this.mouseDownCartographic = cartographic;
             this.mouseDownEntityCartographic = Cesium.Cartographic.fromCartesian(this.frameOrigin);
+        }
+        else if (this.mode === "translate") {
+            this.startAxisDistance = this._axisDistance(event.position, axis as Axis) ?? 0;
         }
         else if (this.mode === "rotate") {
             this.startHPR = this._currentHPR();
@@ -336,6 +341,7 @@ export class TransformGizmo {
         this.mouseDownCartographic = null;
         this.mouseDownEntityCartographic = null;
         this.startHPR = null;
+        this.startAxisDistance = 0;
         this.enableDefaultControls();
 
         this.onChange && this.onChange(this.mode);
@@ -346,10 +352,9 @@ export class TransformGizmo {
 
         if (this.dragAxis === "center") {
             if (!this.mouseDownCartographic || !this.mouseDownEntityCartographic) return;
-            const pc = getPickCoordinates(this.viewer, screen);
-            if (!pc) return;
+            const mousePosition = this._pickSurface(screen);
+            if (!mousePosition) return;
 
-            const mousePosition = Cesium.Cartographic.fromCartesian(pc);
             const deltaLat = mousePosition.latitude - this.mouseDownCartographic.latitude;
             const deltaLon = mousePosition.longitude - this.mouseDownCartographic.longitude;
 
@@ -365,9 +370,10 @@ export class TransformGizmo {
             const distance = this._axisDistance(screen, axis);
             if (distance === null) return;
 
+            const delta = distance - this.startAxisDistance;
             const newPosition = Cesium.Cartesian3.add(
                 this.frameOrigin,
-                Cesium.Cartesian3.multiplyByScalar(this.axes[axis], distance, new Cesium.Cartesian3()),
+                Cesium.Cartesian3.multiplyByScalar(this.axes[axis], delta, new Cesium.Cartesian3()),
                 new Cesium.Cartesian3(),
             );
             this._setPosition(newPosition);
@@ -465,6 +471,13 @@ export class TransformGizmo {
         ) ?? null;
     }
 
+    private _pickSurface(screen: Cesium.Cartesian2): Cesium.Cartographic | null {
+        const ellipsoid = this.viewer.camera.pickEllipsoid(
+            screen, this.viewer.scene.globe.ellipsoid);
+        const cartesian = ellipsoid ?? getPickCoordinates(this.viewer, screen);
+        return cartesian ? Cesium.Cartographic.fromCartesian(cartesian) : null;
+    }
+
     private _screenAngle(screen: Cesium.Cartesian2): number {
         const center = this._positionScreen();
         if (!center) return 0;
@@ -480,20 +493,15 @@ export class TransformGizmo {
         const origin = this.frameOrigin;
         const dir = this.axes[axis];
 
-        const toCamera = Cesium.Cartesian3.subtract(
-            this.viewer.camera.positionWC, origin, new Cesium.Cartesian3());
-        let normal = Cesium.Cartesian3.cross(dir, toCamera, new Cesium.Cartesian3());
-        if (Cesium.Cartesian3.magnitudeSquared(normal) < 1e-10) {
-            normal = Cesium.Cartesian3.cross(dir, this.viewer.camera.directionWC, new Cesium.Cartesian3());
-        }
-        Cesium.Cartesian3.normalize(normal, normal);
+        const w0 = Cesium.Cartesian3.subtract(origin, ray.origin, new Cesium.Cartesian3());
 
-        const plane = Cesium.Plane.fromPointNormal(origin, normal);
-        const hit = Cesium.IntersectionTests.rayPlane(ray, plane);
-        if (!hit) return null;
+        const b = Cesium.Cartesian3.dot(dir, ray.direction);
+        const denom = 1 - b * b;
+        if (Math.abs(denom) < 1e-6) return null;
 
-        const rel = Cesium.Cartesian3.subtract(hit, origin, new Cesium.Cartesian3());
-        return Cesium.Cartesian3.dot(rel, dir);
+        const d = Cesium.Cartesian3.dot(dir, w0);
+        const e = Cesium.Cartesian3.dot(ray.direction, w0);
+        return (b * e - d) / denom;
     }
 }
 
