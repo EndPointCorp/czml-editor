@@ -157,14 +157,25 @@ export class TransformGizmo {
     private _refreshAxes() {
         const origin = this._position();
         const enu = Cesium.Transforms.eastNorthUpToFixedFrame(origin);
-        this.axes = {
-            x: toCartesian3(Cesium.Matrix4.getColumn(enu, 0, new Cesium.Cartesian4())),
-            y: toCartesian3(Cesium.Matrix4.getColumn(enu, 1, new Cesium.Cartesian4())),
-            z: toCartesian3(Cesium.Matrix4.getColumn(enu, 2, new Cesium.Cartesian4())),
-        };
-        Cesium.Cartesian3.normalize(this.axes.x, this.axes.x);
-        Cesium.Cartesian3.normalize(this.axes.y, this.axes.y);
-        Cesium.Cartesian3.normalize(this.axes.z, this.axes.z);
+
+        let x = toCartesian3(Cesium.Matrix4.getColumn(enu, 0, new Cesium.Cartesian4()));
+        let y = toCartesian3(Cesium.Matrix4.getColumn(enu, 1, new Cesium.Cartesian4()));
+        let z = toCartesian3(Cesium.Matrix4.getColumn(enu, 2, new Cesium.Cartesian4()));
+
+        if (this.mode !== "rotate") {
+            const orientation = this.entity?.orientation?.getValue(Cesium.JulianDate.now());
+            if (orientation) {
+                const rotation = Cesium.Matrix3.fromQuaternion(orientation, new Cesium.Matrix3());
+                x = Cesium.Matrix3.getColumn(rotation, 0, new Cesium.Cartesian3());
+                y = Cesium.Matrix3.getColumn(rotation, 1, new Cesium.Cartesian3());
+                z = Cesium.Matrix3.getColumn(rotation, 2, new Cesium.Cartesian3());
+            }
+        }
+
+        Cesium.Cartesian3.normalize(x, x);
+        Cesium.Cartesian3.normalize(y, y);
+        Cesium.Cartesian3.normalize(z, z);
+        this.axes = { x, y, z };
     }
 
     private _buildHandles() {
