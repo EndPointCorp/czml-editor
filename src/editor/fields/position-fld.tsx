@@ -65,7 +65,7 @@ export function PositionFld({entity, onChange}: PositionFldProps) {
                     wheelStep={0.000001} onChange={handleLatitude} />
                 <InputField key={'position-lon'} label={'longitude'} fixed={6} value={longitude}
                     wheelStep={0.000001} onChange={handleLongitude} />
-                <InputField  key={'position-h'} label={'height (m)'} fixed={3} value={height}
+                <InputField  key={'position-h'} label={'elevation (m)'} fixed={3} value={height}
                     wheelStep={1} onChange={handleHeight} />
             </div>
         );
