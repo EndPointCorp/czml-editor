@@ -30,6 +30,21 @@
     flex-direction: row;
 }
 
+.position-fld-edit .input-container {
+    margin-top: 5px;
+}
+
+.entity-label h4,
+.entity-description-fld h4 {
+    margin-top: 0.75em;
+    margin-bottom: 0.25em;
+}
+
+#editor .entity-label button,
+#editor .sescription-fld-actions button {
+    margin-top: 0;
+}
+
 #entity-editor .subsection {
     margin-left: -0.25em;
     margin-right: 0.25em;

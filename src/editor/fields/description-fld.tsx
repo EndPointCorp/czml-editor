@@ -110,7 +110,7 @@ export function DescriptionFld({entity}: DescriptionFldProps) {
             <textarea ref={textAreaRef} class={'description-editor'}
                 onChange={handleEditorInput}>{editorContent}</textarea>
         </ModalPane>
-        <div class={'label'}>Description</div>
+        <h4>Description</h4>
         <div class={'sescription-fld-actions button-size-s'}>
             <button onClick={handlePreview}>Preview</button>
             <span class={'spacer'}>&nbsp;</span>

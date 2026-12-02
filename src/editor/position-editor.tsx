@@ -33,9 +33,9 @@ export function PositionEditor({entity}: PositionEditorProps) {
         <div class={'entity-position'} key={`position-${entity.id}`}>
             <h4><span>Position</span> <button onClick={handleFlyTo} class={'fly-to-button'}>Flyto</button></h4>
             <PositionFld key={'editor-position-fld'} entity={entity} onChange={handleFldChange} />
-            {
+            {false &&
             <button key={`position-unset-${entity.id}-${positionTick}`} 
-                onClick={() => {entity.position = undefined; console.log(entity); handlePositionChanged();}}>Set to empty</button>
+                onClick={() => {entity.position = undefined; console.log(entity); handlePositionChanged();}}>Reset position to empty</button>
             }
             {/* 
             <button key={`position-zero-${entity.id}-${positionTick}`} 

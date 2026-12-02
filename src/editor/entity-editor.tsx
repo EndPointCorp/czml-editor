@@ -90,7 +90,9 @@ export function EntytyEditor({entity, onChange, onStyleCopy}: EntityEditorProps)
     return (
         <Section id={'entity-editor'} header={'Selected Entity'} >
             <Subsection key={entity.id + '.subsection-common'}>
-                <InputField label={'Entity name'} key={`${entity.id}.name`} value={entity.name} 
+                <h4>Entity name</h4>
+
+                <InputField label={'Name'} key={`${entity.id}.name`} value={entity.name} 
                     onChange={handleNameInput} />
 
                 {(model || tileset) && <TransformControls key={`${entity.id}.transform`}

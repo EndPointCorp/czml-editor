@@ -75,7 +75,9 @@ export function OrientationEditor({entity, onChange}: OrientationEditorProps) {
 
         <VectorField key={`${entity.id}.orientation`} targetClass={HeadingPitchRoll} size={3} inline={true} wheelStep={0.1}
             componentNames={['heading', 'tilt', 'roll']}
-            value={valHprDegrees ? [valHprDegrees.heading, valHprDegrees.pitch, valHprDegrees.roll] : undefined}
+            value={valHprDegrees
+                ? [valHprDegrees.heading.toFixed(2), valHprDegrees.pitch.toFixed(2), valHprDegrees.roll.toFixed(2)]
+                : undefined}
             onChange={handleChange} />
     </div>);
 }
