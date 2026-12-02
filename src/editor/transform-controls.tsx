@@ -75,7 +75,7 @@ export function TransformControls({ entity, onChange }: TransformControlsProps) 
             <div class={'transform-modes'}>
                 {availableModes.map(m => (
                     <button key={m.id}
-                        class={cls('transform-mode-button', mode === m.id && 'selected')}
+                        class={cls('size-s', 'transform-mode-button', mode === m.id && 'selected')}
                         onClick={() => handleModeChange(m.id)}>
                         {m.label}
                     </button>
