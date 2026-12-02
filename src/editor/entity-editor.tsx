@@ -109,7 +109,7 @@ export function EntytyEditor({entity, onChange, onStyleCopy}: EntityEditorProps)
 
                 <OrientationEditor key={`${entity.id}.orientation.${transformTick}`} entity={entity} onChange={onChange} />
 
-                <EntityLabel key={`${entity.id}.label`} entity={entity} onChange={onChange} />
+                <EntityLabel key={`${entity.id}.label`} entity={entity} onChange={handleTransformChange} />
                 
                 <DescriptionFld entity={entity} />
                 
