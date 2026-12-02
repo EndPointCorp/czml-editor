@@ -12,8 +12,8 @@ type TransformControlsProps = {
 }
 
 const MODES: { id: GizmoMode; label: string }[] = [
-    { id: "translate", label: "Move" },
-    { id: "rotate", label: "Rotate" },
+    { id: "translate", label: "Position" },
+    { id: "rotate", label: "Orientation" },
     { id: "scale", label: "Scale" },
 ];
 
@@ -64,11 +64,14 @@ export function TransformControls({ entity, onChange }: TransformControlsProps) 
 
     return (
         <div class={'transform-controls'}>
-            <h4>Transform in map</h4>
+            <h4>Position / Orientation / Scale</h4>
+
+            <LabledSwitch checked={active} onChange={handleActiveChange}
+                label={'Transform'} />
 
             {!hasPosition && <p class={'orientation-hint'}>Set a position first to transform.</p>}
 
-            {hasPosition &&
+            {hasPosition && active &&
             <div class={'transform-modes'}>
                 {availableModes.map(m => (
                     <button key={m.id}
@@ -78,9 +81,6 @@ export function TransformControls({ entity, onChange }: TransformControlsProps) 
                     </button>
                 ))}
             </div>}
-
-            <LabledSwitch checked={active} onChange={handleActiveChange}
-                label={'Edit with gizmo'} />
         </div>
     );
 }

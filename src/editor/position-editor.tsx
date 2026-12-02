@@ -1,8 +1,5 @@
 import { Cartesian3, ConstantPositionProperty, Entity } from "cesium"
-import { LabledSwitch } from "../misc/elements/labled-switch"
 import { useCallback, useContext, useState } from "preact/hooks"
-import { EditorContext } from "./editor"
-import { attachController } from "../geometry-editor/position-drag-editor"
 import { PositionFld } from "./fields/position-fld"
 import { ViewerContext } from "../app"
 
@@ -17,54 +14,11 @@ export function PositionEditor({entity}: PositionEditorProps) {
         entity && viewer?.flyTo(entity, {duration: 1});
     }, [viewer, entity]);
 
-    const moveController = useContext(EditorContext).positionDragController;
-
-    const [active, setActive] = useState<boolean>(false);
     const [positionTick, setPositionTick] = useState<number>(0);
 
     const handlePositionChanged = useCallback(() => {
         setPositionTick(tick => tick + 1);
     }, []);
-
-    const deActivate = useCallback(() => {
-        setActive(false);
-
-        if (moveController) {
-            moveController.reset();
-            moveController?.unBindScreenSpaceEvents();
-            moveController?.enableDefaultControls();
-        }
-    }, [moveController]);
-
-    const activate = useCallback(() => {
-        if (!moveController) {
-            return false;
-        }
-
-        const attached = attachController(moveController, entity, handlePositionChanged);
-        if (!attached) {
-            return false;
-        }
-
-        setActive(true);
-        moveController.bindScreenSpaceEvents();
-        return true;
-    }, [moveController, entity, handlePositionChanged]);
-    
-
-    const handleActiveChange = useCallback((val: boolean) => {
-        if (!moveController || !entity) {
-            return;
-        }
-
-        if (val) {
-            if (!activate()) {
-                setActive(false);
-            }
-        } else {
-            deActivate();
-        }
-    }, [activate, deActivate, moveController, entity]);
 
     const handleFldChange = useCallback((val: Cartesian3) => {
         if (entity.position && entity.position.isConstant) {
@@ -87,8 +41,6 @@ export function PositionEditor({entity}: PositionEditorProps) {
             <button key={`position-zero-${entity.id}-${positionTick}`} 
                 onClick={() => {entity.position = new ConstantPositionProperty(Cartesian3.fromDegrees(0.0, 0.0, 0.0)); handlePositionChanged();}}>Set to 0</button> 
             */}
-            <LabledSwitch checked={active} onChange={handleActiveChange}
-                label={'Drag to move'}></LabledSwitch>
         </div>
     );
 }

@@ -93,6 +93,9 @@ export function EntytyEditor({entity, onChange, onStyleCopy}: EntityEditorProps)
                 <InputField label={'Entity name'} key={`${entity.id}.name`} value={entity.name} 
                     onChange={handleNameInput} />
 
+                {(model || tileset) && <TransformControls key={`${entity.id}.transform`}
+                    entity={entity} onChange={handleTransformChange} />}
+
                 {tileset && <div>
                     <div>{ displayTilesetUri(getResourceByPath(entity, ['tileset', 'uri']) ?? '') }</div>
                     <button>Replace</button>
@@ -103,9 +106,6 @@ export function EntytyEditor({entity, onChange, onStyleCopy}: EntityEditorProps)
                 {isMultiPoint && <EditMultipointGeometry entity={entity} onChange={onChange} />}
 
                 <OrientationEditor key={`${entity.id}.orientation.${transformTick}`} entity={entity} onChange={onChange} />
-
-                {(model || tileset) && <TransformControls key={`${entity.id}.transform`}
-                    entity={entity} onChange={handleTransformChange} />}
 
                 <EntityLabel key={`${entity.id}.label`} entity={entity} onChange={onChange} />
                 
