@@ -1,4 +1,4 @@
-import { Color, CzmlDataSource, Entity, GeoJsonDataSource, KmlDataSource, PinBuilder } from "cesium";
+import { Color, ConstantProperty, CzmlDataSource, Entity, GeoJsonDataSource, KmlDataSource, PinBuilder, Resource } from "cesium";
 import { CesiumDataSource } from "./files-section";
 import { FileInput } from "../../misc/elements/file-input";
 import { useCallback, useContext } from "preact/hooks";
@@ -25,7 +25,12 @@ export function LoadFiles({onLoad}: LoadFilesProps) {
 
     const fileSelected = useCallback((file: File) => {
         if (/vnd.google-earth/.test(file.type) || /\.kmz|\.kml/.test(file.name)) {
-            handleCesiumDS(KmlDataSource.load(file), file);
+            handleCesiumDS(
+                KmlDataSource.load(file).then(async ds => {
+                    await populateNativeBillboardSizes(ds);
+                    return ds;
+                }),
+                file);
         }
         else if (/\.(czmz|zip)/.test(file.name)) {
             handleCesiumDS(CzmlDataSourceExtension.load(file), file);
@@ -54,6 +59,60 @@ export function LoadFiles({onLoad}: LoadFilesProps) {
                 onFile={fileSelected} />
     );
 
+}
+
+const MAX_BILLBOARD_SIZE = 250;
+
+async function populateNativeBillboardSizes(ds: KmlDataSource) {
+    await Promise.all(ds.entities.values.map(async entity => {
+        const billboard = entity.billboard;
+        if (!billboard) {
+            return;
+        }
+        const url = imageUrl(billboard.image?.getValue());
+        if (!url) {
+            return;
+        }
+
+        const size = await loadImageSize(url);
+        if (!size) {
+            return;
+        }
+
+        const kmlScale = billboard.scale?.getValue() ?? 1;
+        const longestEdge = Math.max(size.width, size.height) * kmlScale;
+        const cap = longestEdge > MAX_BILLBOARD_SIZE ? MAX_BILLBOARD_SIZE / longestEdge : 1;
+        const scale = kmlScale * cap;
+
+        billboard.width = new ConstantProperty(Math.round(size.width * scale));
+        billboard.height = new ConstantProperty(Math.round(size.height * scale));
+        billboard.scale = new ConstantProperty(1);
+    }));
+}
+
+function imageUrl(image: unknown): string | undefined {
+    if (typeof image === 'string') {
+        return image;
+    }
+    if (image instanceof Resource) {
+        return image.url;
+    }
+    if (typeof HTMLCanvasElement !== 'undefined' && image instanceof HTMLCanvasElement) {
+        return image.toDataURL();
+    }
+    if (typeof HTMLImageElement !== 'undefined' && image instanceof HTMLImageElement) {
+        return image.src;
+    }
+    return undefined;
+}
+
+function loadImageSize(url: string): Promise<{ width: number; height: number } | undefined> {
+    return new Promise(resolve => {
+        const image = new Image();
+        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
+        image.onerror = () => resolve(undefined);
+        image.src = url;
+    });
 }
 
 function readTextFromFile(file: File): Promise<string> {
