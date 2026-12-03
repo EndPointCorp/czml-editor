@@ -25,9 +25,10 @@ export function LoadFiles({onLoad}: LoadFilesProps) {
 
     const fileSelected = useCallback((file: File) => {
         if (/vnd.google-earth/.test(file.type) || /\.kmz|\.kml/.test(file.name)) {
+            const maxBillboardSize = maxBillboardSizeForViewport(viewer);
             handleCesiumDS(
                 KmlDataSource.load(file).then(async ds => {
-                    await populateNativeBillboardSizes(ds);
+                    await populateNativeBillboardSizes(ds, maxBillboardSize);
                     return ds;
                 }),
                 file);
@@ -51,7 +52,7 @@ export function LoadFiles({onLoad}: LoadFilesProps) {
             console.log('Unknown filetype', file);
         }
 
-    }, [handleCesiumDS]);
+    }, [handleCesiumDS, viewer]);
 
     return (
         <FileInput name="Open" 
@@ -61,12 +62,18 @@ export function LoadFiles({onLoad}: LoadFilesProps) {
 
 }
 
-const MAX_BILLBOARD_SIZE = 250;
+const FALLBACK_MAX_BILLBOARD_SIZE = 250;
+const VIEWPORT_HEIGHT_FRACTION = 1 / 6;
 
-async function populateNativeBillboardSizes(ds: KmlDataSource) {
+function maxBillboardSizeForViewport(viewer: { scene?: { canvas?: HTMLCanvasElement } } | null | undefined): number {
+    const height = viewer?.scene?.canvas?.clientHeight;
+    return height ? height * VIEWPORT_HEIGHT_FRACTION : FALLBACK_MAX_BILLBOARD_SIZE;
+}
+
+async function populateNativeBillboardSizes(ds: KmlDataSource, maxSize: number) {
     await Promise.all(ds.entities.values.map(async entity => {
         const billboard = entity.billboard;
-        if (!billboard) {
+        if (!billboard || billboard.imageSubRegion) {
             return;
         }
         const url = imageUrl(billboard.image?.getValue());
@@ -81,7 +88,7 @@ async function populateNativeBillboardSizes(ds: KmlDataSource) {
 
         const kmlScale = billboard.scale?.getValue() ?? 1;
         const longestEdge = Math.max(size.width, size.height) * kmlScale;
-        const cap = longestEdge > MAX_BILLBOARD_SIZE ? MAX_BILLBOARD_SIZE / longestEdge : 1;
+        const cap = longestEdge > maxSize ? maxSize / longestEdge : 1;
         const scale = kmlScale * cap;
 
         billboard.width = new ConstantProperty(Math.round(size.width * scale));
