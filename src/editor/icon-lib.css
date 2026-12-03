@@ -14,9 +14,21 @@
     margin: 0.5em;
 }
 
+.icon-lib {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .icon-lib-icons {
     display: flex;
-    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
 }
 
 .icon-lib-icon.selected {
