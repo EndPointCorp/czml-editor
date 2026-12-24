@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import preact from '@preact/preset-vite'
 import { visualizer } from "rollup-plugin-visualizer";
@@ -7,7 +7,35 @@ import { visualizer } from "rollup-plugin-visualizer";
 const cesiumSource = "node_modules/cesium/Build/Cesium";
 const cesiumBaseUrl = "cesiumStatic";
 
-export default defineConfig({
+// Adds the Google Analytics tag to index.html, only when VITE_GA_ID is set.
+// Private (headnode) installs are built without it.
+function googleAnalytics(id: string | undefined): Plugin {
+  return {
+    name: 'google-analytics',
+    transformIndexHtml() {
+      if (!id) return [];
+      return [
+        {
+          tag: 'script',
+          attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${id}` },
+          injectTo: 'head',
+        },
+        {
+          tag: 'script',
+          children: [
+            'window.dataLayer = window.dataLayer || [];',
+            'function gtag(){dataLayer.push(arguments);}',
+            "gtag('js', new Date());",
+            `gtag('config', '${id}');`,
+          ].join('\n'),
+          injectTo: 'head',
+        },
+      ];
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   base: './',
   optimizeDeps: {
     // Only scan the app entry for deps. Without this Vite defaults to globbing
@@ -27,6 +55,7 @@ export default defineConfig({
   },
   plugins: [
     preact(),
+    googleAnalytics(loadEnv(mode, '.').VITE_GA_ID),
     visualizer(),
     viteStaticCopy({
       targets: [
@@ -40,5 +69,4 @@ export default defineConfig({
   define: {
     CESIUM_BASE_URL: JSON.stringify(cesiumBaseUrl),
   },
-
-})
+}))

@@ -11,6 +11,10 @@ COPY . ./
 RUN cd ./3dparty/cesium-img-selector && \
     yarn && yarn build
 
+# Google Analytics ID, for the public site only. Empty means no analytics.
+ARG VITE_GA_ID=
+ENV VITE_GA_ID=$VITE_GA_ID
+
 RUN cd /usr/src/app && \
     yarn && yarn build
 

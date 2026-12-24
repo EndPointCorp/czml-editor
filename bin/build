@@ -25,9 +25,12 @@ while getopts ":rh" option; do
   esac
 done
 
+# Google Analytics ID for visionport.com
+GA_ID=G-TTQQK3B89Z
+
 DIST_DIR=/home/visionport/live/external/czml-editor/dist/
 
-[[ -z "$NO_BUILD" ]] && podman build -t czml-editor .
+[[ -z "$NO_BUILD" ]] && podman build --build-arg VITE_GA_ID="$GA_ID" -t czml-editor .
 
 # Create a temporary container from the image
 CONTAINER_ID=$(podman create czml-editor)

@@ -46,4 +46,6 @@ yarn install --check-files
 
 Running `bin/build` will build the site and copy it to the `dist` directory. You can then serve that directory statically.
 
+`bin/build` also turns on Google Analytics by passing the `VITE_GA_ID` build argument. Any other build, such as a plain `docker build` for a private install, has no analytics.
+
 This script automatically deletes the container, but *not* the image. You can also recreate the app without rebuilding the image by passing the `-r` flag.
