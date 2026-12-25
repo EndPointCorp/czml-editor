@@ -28,9 +28,13 @@ done
 # Google Analytics ID for visionport.com
 GA_ID=G-TTQQK3B89Z
 
+# Cesium ion token for visionport.com. It ends up in the public JavaScript, so
+# only use one restricted to the visionport domain.
+ION_TOKEN=
+
 DIST_DIR=/home/visionport/live/external/czml-editor/dist/
 
-[[ -z "$NO_BUILD" ]] && podman build --build-arg VITE_GA_ID="$GA_ID" -t czml-editor .
+[[ -z "$NO_BUILD" ]] && podman build --build-arg VITE_GA_ID="$GA_ID" --build-arg VITE_CESIUM_ION_TOKEN="$ION_TOKEN" -t czml-editor .
 
 # Create a temporary container from the image
 CONTAINER_ID=$(podman create czml-editor)

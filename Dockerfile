@@ -15,6 +15,10 @@ RUN cd ./3dparty/cesium-img-selector && \
 ARG VITE_GA_ID=
 ENV VITE_GA_ID=$VITE_GA_ID
 
+# Cesium ion token, for the public site only. Empty means Cesium's default token.
+ARG VITE_CESIUM_ION_TOKEN=
+ENV VITE_CESIUM_ION_TOKEN=$VITE_CESIUM_ION_TOKEN
+
 RUN cd /usr/src/app && \
     yarn && yarn build
 

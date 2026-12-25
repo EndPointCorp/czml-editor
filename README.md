@@ -48,4 +48,6 @@ Running `bin/build` will build the site and copy it to the `dist` directory. You
 
 `bin/build` also turns on Google Analytics by passing the `VITE_GA_ID` build argument. Any other build, such as a plain `docker build` for a private install, has no analytics.
 
+The Cesium ion token for the public site is set the same way, with `ION_TOKEN` in `bin/build` passed as the `VITE_CESIUM_ION_TOKEN` build argument. Use a token restricted to the visionport domain, since it is visible in the built JavaScript. Without one, Cesium falls back to its default token and shows a banner.
+
 This script automatically deletes the container, but *not* the image. You can also recreate the app without rebuilding the image by passing the `-r` flag.
