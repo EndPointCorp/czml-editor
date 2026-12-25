@@ -28,9 +28,12 @@ done
 # Google Analytics ID for visionport.com
 GA_ID=G-TTQQK3B89Z
 
-# Cesium ion token for visionport.com. It ends up in the public JavaScript, so
-# only use one restricted to the visionport domain.
-ION_TOKEN=
+# Cesium ion token for visionport.com, read from .env.production (not in git).
+# It ends up in the public JavaScript, so only use one restricted to the
+# visionport domain.
+[[ -f .env.production ]] && source ./.env.production
+ION_TOKEN=${VITE_CESIUM_ION_TOKEN:-}
+[[ -z "$ION_TOKEN" ]] && echo "Warning: VITE_CESIUM_ION_TOKEN is not set, using Cesium's default token" >&2
 
 DIST_DIR=/home/visionport/live/external/czml-editor/dist/
 
